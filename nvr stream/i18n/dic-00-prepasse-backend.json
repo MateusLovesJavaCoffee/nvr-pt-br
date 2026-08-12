@@ -1,0 +1,17 @@
+{
+  "_nota": "PRE-PASSE exclusivo de traduzir-backend.py (nome contem 'prepasse' e 'backend'). Literais que misturam chaves ASCII com valores CJK dentro de readConverterExp — o run-passe traduziria cada valor isolado e '中' (medium) sairia vazio.",
+  "low=低,medium=中,high=高,critical=紧急": "low=Baixa,medium=Média,high=Alta,critical=Urgente",
+  "0=其它,1=后台用户,2=手机端用户": "0=Outros,1=Usuário do sistema,2=Usuário mobile",
+  "0=正常,1=停用": "0=Ativo,1=Inativo",
+  "0=正常,1=暂停": "0=Ativa,1=Pausada",
+  "0=正常,1=异常": "0=Sucesso,1=Falha",
+  "0=成功,1=失败": "0=Sucesso,1=Falha",
+  "0=默认,1=立即触发执行,2=触发一次执行,3=不触发立即执行": "0=Padrão,1=Disparar imediatamente,2=Disparar uma vez,3=Não disparar",
+  "0=允许,1=禁止": "0=Permitir,1=Bloquear",
+  "Y=是,N=否": "Y=Sim,N=Não",
+  "0=男,1=女,2=未知": "0=Masculino,1=Feminino,2=Desconhecido",
+  "0=未处理,1=已处理": "0=Pendente,1=Tratado",
+  "manual=手动,alarm=报警,schedule=定时,preview=预览": "manual=Manual,alarm=Alarme,schedule=Programado,preview=Ao vivo",
+  "SDK类型": "Tipo de SDK",
+  "hik=海康,hik_isup=海康ISUP,dahua=大华,uniview=宇视,tiandy=天地伟业,gb28181=国标28181": "hik=Hikvision,hik_isup=Hikvision ISUP,dahua=Dahua,uniview=Uniview,tiandy=Tiandy,gb28181=GB28181"
+}

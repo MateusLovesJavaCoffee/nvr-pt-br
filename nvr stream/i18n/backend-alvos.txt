@@ -1,0 +1,2 @@
+# arquivos Java tocados pela traducao de mensagens de UI (grupos B1-B4)
+

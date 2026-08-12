@@ -1,0 +1,18 @@
+{
+  "_nota": "PRE-PASSE exclusivo do alvo 'sql' (nome contem 'prepasse' e 'seed'). Valores de seed exibidos na UI cujo texto atravessa um hifen ASCII — o run-passe veria dois runs separados e nao casaria a chave inteira.",
+  "主框架页-默认皮肤样式名称": "Layout - tema padrão",
+  "主框架页-侧边栏主题": "Layout - tema do menu lateral",
+  "用户管理-账号初始密码": "Usuários - senha inicial da conta",
+  "用户管理-初始密码修改策略": "Usuários - política de troca da senha inicial",
+  "用户管理-账号密码更新周期": "Usuários - período de validade da senha",
+  "账号自助-是否开启用户注册功能": "Autoatendimento - permitir cadastro de usuários",
+  "用户登录-黑名单列表": "Login - lista de bloqueio",
+  "系统地图默认参数": "Parâmetros padrão do mapa",
+  "超时-1": "Região de exemplo 1",
+  "超时-2": "Região de exemplo 2",
+  "初始化密码": "Senha inicial",
+  "深色主题": "Tema escuro",
+  "浅色主题": "Tema claro",
+  "蓝色 skin-blue、绿色 skin-green、紫色 skin-purple、红色 skin-red、黄色 skin-yellow": "azul (skin-blue), verde (skin-green), roxo (skin-purple), vermelho (skin-red), amarelo (skin-yellow)",
+  "ruoyi-qs-nvr 系统": "Boas-vindas ao QS NVR"
+}

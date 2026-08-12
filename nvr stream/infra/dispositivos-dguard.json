@@ -1,0 +1,62 @@
+[
+  {
+    "conta": "10229",
+    "host": "10229.ddns-intelbras.com.br",
+    "sdk": "37777",
+    "http": "",
+    "rtsp": "554",
+    "usuario": "inter",
+    "senha": "inter123",
+    "modelo": "mhdx 1116"
+  },
+  {
+    "conta": "11424",
+    "host": "1424.dyndns.org",
+    "sdk": "37777",
+    "http": "80",
+    "rtsp": "",
+    "usuario": "inter",
+    "senha": "inter123",
+    "modelo": "mhdx 1216"
+  },
+  {
+    "conta": "1e333",
+    "host": "1e333.ddns-intelbras.com.br",
+    "sdk": "7777",
+    "http": "",
+    "rtsp": "554",
+    "usuario": "sevent",
+    "senha": "inter",
+    "modelo": "hdcvi 1016 g2"
+  },
+  {
+    "conta": "113c8",
+    "host": "113c8.dyndns.org",
+    "sdk": "37777",
+    "http": "",
+    "rtsp": "554",
+    "usuario": "inter",
+    "senha": "inter123",
+    "modelo": "mhdx 1116"
+  },
+  {
+    "conta": "1D263",
+    "host": "d263.ddns-intelbras.com.br",
+    "sdk": "7777",
+    "http": "8888",
+    "rtsp": "554",
+    "usuario": "sevent",
+    "senha": "sevent",
+    "modelo": "VD 3116"
+  },
+  {
+    "conta": "1E296",
+    "host": "1e296.dyndns.org",
+    "sdk": "37777",
+    "http": "",
+    "rtsp": "554",
+    "usuario": "sevent",
+    "senha": "sevent",
+    "modelo": "hdcvi 1016 g2"
+  }
+]
