@@ -1,0 +1,23 @@
+# Credenciais / tokens — nunca versionar
+tok.tmp
+*.tmp
+.env
+
+# Backups locais dos repositorios git aninhados
+.git-backup-local/
+**/.git-backup-local/
+
+# Build / dependencias
+node_modules/
+dist/
+target/
+*.log
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# SO
+.DS_Store
+Thumbs.db

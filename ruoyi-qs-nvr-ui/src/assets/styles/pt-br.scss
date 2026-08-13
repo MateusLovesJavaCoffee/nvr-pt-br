@@ -1,0 +1,235 @@
+/**
+ * Ajustes de layout para pt-BR.
+ *
+ * Texto em portugues ocupa cerca de 1,6 a 2,5 vezes o espaco horizontal do equivalente
+ * em chines: o rotulo de acoes passa de 2 glifos para 5 ("Acoes"), e o item de menu de
+ * programacao de gravacao passa de 4 glifos para 23 caracteres. O tema original foi
+ * dimensionado para 2 a 4 ideogramas, entao rotulos, botoes e cabecalhos estouram.
+ *
+ * Cada regra aqui e o minimo necessario e esta justificada no DECISION-LOG (D-020 a D-030).
+ * Regra de ouro: nada aqui altera comportamento, so largura, quebra de linha e overflow.
+ *
+ * IMPORTANTE: este arquivo nao deve conter caracteres CJK, nem em comentario — o
+ * aplicador de traducao varre src/ e reescreveria os exemplos.
+ */
+
+/* D-021 — Rotulo de formulario pode quebrar em 2 linhas em vez de vazar.
+   O Element Plus aplica width inline a partir de label-width; sem isso o texto
+   simplesmente transborda por cima do campo. Vale para formulario EM COLUNA
+   (dialogos, cadastro). Formulario inline tem tratamento proprio abaixo (D-034). */
+.el-form:not(.el-form--inline) .el-form-item__label {
+  line-height: 1.3;
+  height: auto;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+/* D-034 — Formulario de busca inline: rotulo ACIMA do campo.
+   PROBLEMA: a barra de busca do RuoYi usa <el-form :inline="true" label-width="Npx">.
+   Com label-width dimensionado para 2-4 ideogramas, rotulos como "Nome do dispositivo",
+   "Tipo de conexao" e "Status do dispositivo" quebravam em 2 linhas dentro de uma coluna
+   estreita e colidiam com o campo e com os botoes Buscar/Redefinir.
+   SOLUCAO: no inline, o item vira coluna (rotulo em cima, campo embaixo) e o label-width
+   inline do Element Plus e neutralizado. O rotulo passa a ter a largura que precisa, em
+   uma linha, e nada mais se sobrepoe. */
+.el-form--inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 4px 16px;
+
+  .el-form-item {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-right: 0;
+    margin-bottom: 8px;
+  }
+
+  /* o label-width vem como style inline; precisa de !important para virar auto */
+  .el-form-item__label {
+    width: auto !important;
+    max-width: none;
+    min-height: 0;
+    height: auto;
+    justify-content: flex-start;
+    text-align: left;
+    white-space: nowrap;
+    line-height: 1.25;
+    padding: 0 0 4px;
+    font-size: 13px;
+  }
+
+  .el-form-item__content {
+    width: 100%;
+    margin-left: 0 !important;
+    flex-wrap: nowrap;
+  }
+
+  /* O grupo de botoes (Buscar / Redefinir) nao tem rotulo: alinha pela base */
+  .el-form-item:has(.el-button):not(:has(.el-input)):not(:has(.el-select)) {
+    justify-content: flex-end;
+
+    .el-form-item__content {
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+  }
+}
+
+/* D-022 — Barra de ferramentas das tabelas (padrao <el-row :gutter="10" class="mb8">
+   do RuoYi): deixa os botoes quebrarem para a linha seguinte em vez de sairem da area
+   visivel. "Novo | Editar | Excluir | Importar | Exportar" ocupa mais que o dobro do
+   original em chines. */
+.el-row.mb8 {
+  row-gap: 8px;
+
+  > .el-col {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+
+    .el-button + .el-button {
+      margin-left: 0;
+    }
+  }
+}
+
+/* D-023 — Cabecalho de coluna com rotulo longo: quebra em duas linhas em vez de cortar. */
+.el-table {
+  th.el-table__cell > .cell {
+    line-height: 1.35;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: break-word;
+  }
+
+  td.el-table__cell .cell {
+    overflow-wrap: break-word;
+  }
+}
+
+/* D-024 / D-028 — Menu lateral.
+   A largura base subiu de 200px para 248px em variables.module.scss. Aqui garantimos
+   que o rotulo nunca empurre a largura do menu e que o texto cortado use ellipsis. */
+.el-menu-item,
+.el-sub-menu__title {
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+}
+
+/* Modo colapsado: nao deixa vazar rotulo durante a transicao. */
+.el-menu--collapse .el-sub-menu__title span,
+.el-menu--collapse .el-menu-item span {
+  display: none;
+}
+
+/* D-030 — Painel lateral de arvore (splitpanes) nas telas com arvore + tabela.
+   PROBLEMA MEDIDO: o componente recebe size="16" / size="84" e emite width:16% / 84%
+   inline, mas os panes renderizavam 50%/50% (507px cada num container de 1020px). Com a
+   tabela em portugues isso deixava so ~485px para 925px de colunas, cortando o cabecalho.
+   Aqui limitamos a arvore e damos o restante para o conteudo — deterministico e
+   independente do calculo do componente. So no eixo vertical: no mobile o proprio
+   projeto troca para :horizontal. */
+.splitpanes--vertical > .splitpanes__pane {
+  min-width: 0;
+
+  &:first-child {
+    flex: 0 1 auto;
+    max-width: 300px;
+  }
+
+  &:last-child {
+    flex: 1 1 auto;
+  }
+}
+
+/* Item de menu aninhado: sidebar.scss forca
+   `.el-sub-menu .el-menu-item { min-width: $base-sidebar-width !important }`. Somado ao
+   padding do nivel 2 isso da 264px dentro de uma sidebar de 248px — 16px de vazamento
+   horizontal em cada item de submenu. Aqui o item passa a caber na sidebar. */
+.sidebar-container {
+  a,
+  .el-menu-item,
+  .el-sub-menu__title {
+    box-sizing: border-box;
+    max-width: 100%;
+  }
+
+  a {
+    overflow: hidden;
+  }
+}
+
+/* A regra de sidebar.scss vem de um seletor mais especifico, por isso o #app aqui. */
+#app .sidebar-container {
+  .nest-menu .el-sub-menu > .el-sub-menu__title,
+  .el-sub-menu .el-menu-item {
+    min-width: 0 !important;
+    width: 100%;
+    overflow: hidden;
+  }
+}
+
+/* Breadcrumb: nomes de tela em portugues sao mais longos; nao deve empurrar a navbar. */
+.el-breadcrumb {
+  overflow: hidden;
+  white-space: nowrap;
+
+  .el-breadcrumb__inner,
+  .el-breadcrumb__inner a {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 220px;
+    display: inline-block;
+    vertical-align: bottom;
+  }
+}
+
+/* D-025 — Cards, descricoes, rodape de dialogo e paginacao. */
+.el-card__header,
+.el-descriptions__label,
+.el-descriptions__content {
+  overflow-wrap: break-word;
+}
+
+.el-dialog__footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+
+  .el-button + .el-button {
+    margin-left: 0;
+  }
+}
+
+.pagination-container .el-pagination {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
+/* D-029 — Tabela: quando a soma das colunas passa do container, o Element Plus deixa a
+   area de dados rolar mas o cabecalho fica dessincronizado visualmente em telas
+   estreitas. Garantir que o wrapper acompanhe o scroll horizontal. */
+.el-table__header-wrapper,
+.el-table__body-wrapper {
+  max-width: 100%;
+}
+
+/* Descricoes (el-descriptions) usadas nas telas de detalhe do dispositivo: rotulos
+   como "Velocidade maxima noturna" nao devem empurrar o valor fora da celula. */
+.el-descriptions__cell {
+  word-break: break-word;
+}

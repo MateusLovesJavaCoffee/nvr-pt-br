@@ -1,0 +1,667 @@
+<template>
+  <div class="app-container">
+    <div class="search-box">
+      <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch" label-width="108px" class="query-form">
+        <el-form-item label="Nome da tabela" prop="tableName">
+          <el-input
+            v-model="queryParams.tableName"
+            placeholder="Digite o nome da tabela"
+            clearable
+            @keyup.enter="handleQuery"
+          />
+        </el-form-item>
+        <el-form-item label="Descrição da tabela" prop="tableComment">
+          <el-input
+            v-model="queryParams.tableComment"
+            placeholder="Digite a descrição da tabela"
+            clearable
+            @keyup.enter="handleQuery"
+          />
+        </el-form-item>
+        <el-form-item label="Criado em">
+          <el-date-picker
+            v-model="dateRange"
+            value-format="YYYY-MM-DD"
+            type="daterange"
+            range-separator="-"
+            start-placeholder="Data inicial"
+            end-placeholder="Data final"
+          ></el-date-picker>
+        </el-form-item>
+        <el-form-item class="form-actions">
+          <div class="button-group">
+            <el-button type="primary" icon="Search" @click="handleQuery" class="search-btn">Buscar</el-button>
+            <el-button icon="Refresh" @click="resetQuery" class="reset-btn">Redefinir</el-button>
+          </div>
+        </el-form-item>
+      </el-form>
+
+      <el-row :gutter="10" class="mb8 toolbar-row action-buttons">
+        <el-col :span="1.5">
+          <el-button
+            type="primary"
+            plain
+            icon="Download"
+            :disabled="multiple"
+            @click="handleGenTable"
+            v-hasPermi="['tool:gen:code']"
+          >Gerar</el-button>
+        </el-col>
+        <el-col :span="1.5">
+          <el-button
+            type="info"
+            plain
+            icon="Upload"
+            @click="openImportTable"
+            v-hasPermi="['tool:gen:import']"
+          >Importar</el-button>
+        </el-col>
+        <el-col :span="1.5">
+          <el-button
+            type="success"
+            plain
+            icon="Edit"
+            :disabled="single"
+            @click="handleEditTable"
+            v-hasPermi="['tool:gen:edit']"
+          >Editar</el-button>
+        </el-col>
+        <el-col :span="1.5">
+          <el-button
+            type="danger"
+            plain
+            icon="Delete"
+            :disabled="multiple"
+            @click="handleDelete"
+            v-hasPermi="['tool:gen:remove']"
+            class="action-btn delete-btn"
+          >Excluir</el-button>
+        </el-col>
+        <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
+      </el-row>
+    </div>
+
+    <div class="table-wrapper">
+      <el-table
+        ref="genRef"
+        v-loading="loading"
+        :data="tableList"
+        @selection-change="handleSelectionChange"
+        :default-sort="defaultSort"
+        @sort-change="handleSortChange"
+        class="custom-table"
+        highlight-current-row
+      >
+        <el-table-column type="selection" align="center" width="55" fixed />
+        <el-table-column label="Nº" width="55" align="center">
+          <template #default="scope">
+            <span class="id-badge">{{(queryParams.pageNum - 1) * queryParams.pageSize + scope.$index + 1}}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="Nome da tabela" align="center" prop="tableName" :show-overflow-tooltip="true" />
+        <el-table-column label="Descrição da tabela" align="center" prop="tableComment" :show-overflow-tooltip="true" />
+        <el-table-column label="Entidade" align="center" prop="className" :show-overflow-tooltip="true" />
+        <el-table-column label="Criado em" align="center" prop="createTime" width="160" sortable="custom" :sort-orders="['descending', 'ascending']" show-overflow-tooltip />
+        <el-table-column label="Atualizado em" align="center" prop="updateTime" width="160" sortable="custom" :sort-orders="['descending', 'ascending']" show-overflow-tooltip />
+        <el-table-column label="Ações" align="center" width="330" class-name="small-padding fixed-width" fixed="right">
+          <template #default="scope">
+            <div class="table-actions">
+              <el-tooltip content="Ao vivo" placement="top">
+                <el-button
+                  type="primary"
+                  text
+                  bg
+                  size="small"
+                  icon="View"
+                  @click="handlePreview(scope.row)"
+                  v-hasPermi="['tool:gen:preview']"
+                />
+              </el-tooltip>
+              <el-tooltip content="Editar" placement="top">
+                <el-button
+                  type="success"
+                  text
+                  bg
+                  size="small"
+                  icon="Edit"
+                  @click="handleEditTable(scope.row)"
+                  v-hasPermi="['tool:gen:edit']"
+                />
+              </el-tooltip>
+              <el-tooltip content="Excluir" placement="top">
+                <el-button
+                  type="danger"
+                  text
+                  bg
+                  size="small"
+                  icon="Delete"
+                  @click="handleDelete(scope.row)"
+                  v-hasPermi="['tool:gen:remove']"
+                />
+              </el-tooltip>
+              <el-tooltip content="Sincronizar" placement="top">
+                <el-button
+                  type="warning"
+                  text
+                  bg
+                  size="small"
+                  icon="Refresh"
+                  @click="handleSynchDb(scope.row)"
+                  v-hasPermi="['tool:gen:edit']"
+                />
+              </el-tooltip>
+              <el-tooltip content="Gerar código" placement="top">
+                <el-button
+                  type="info"
+                  text
+                  bg
+                  size="small"
+                  icon="Download"
+                  @click="handleGenTable(scope.row)"
+                  v-hasPermi="['tool:gen:code']"
+                />
+              </el-tooltip>
+            </div>
+          </template>
+        </el-table-column>
+      </el-table>
+    </div>
+
+    <pagination
+      v-show="total>0"
+      :total="total"
+      v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize"
+      @pagination="getList"
+    />
+    <!-- Ao vivo limite face -->
+    <el-dialog :title="preview.title" v-model="preview.open" width="80%" top="5vh" append-to-body class="scrollbar">
+      <el-tabs v-model="preview.activeName">
+        <el-tab-pane
+          v-for="(value, key) in preview.data"
+          :label="String(key).substring(String(key).lastIndexOf('/')+1,String(key).indexOf('.vm'))"
+          :name="String(key).substring(String(key).lastIndexOf('/')+1,String(key).indexOf('.vm'))"
+          :key="value"
+        >
+          <el-link underline="never" icon="DocumentCopy" v-copyText="value" v-copyText:callback="copyTextSuccess" style="float:right">&nbsp;Copiar</el-link>
+          <pre>{{ value }}</pre>
+        </el-tab-pane>
+      </el-tabs>
+    </el-dialog>
+    <import-table ref="importRef" @ok="handleQuery" />
+  </div>
+</template>
+
+<script setup lang="ts" name="Gen">
+import { listTable, previewTable, delTable, genCode, synchDb } from "@/api/tool/gen"
+import importTable from "./importTable.vue"
+import type { GenTable, GenQueryParams } from '@/types/api/tool/gen'
+
+const route = useRoute()
+const { proxy } = getCurrentInstance()
+
+const tableList = ref<GenTable[]>([])
+const loading = ref<boolean>(true)
+const showSearch = ref<boolean>(true)
+const ids = ref<number[]>([])
+const single = ref<boolean>(true)
+const multiple = ref<boolean>(true)
+const total = ref<number>(0)
+const tableNames = ref<string[]>([])
+const dateRange = ref<string[]>([])
+const uniqueId = ref<string>("")
+const defaultSort = ref({ prop: "createTime", order: "descending" })
+
+const data = reactive({
+  queryParams: {
+    pageNum: 1,
+    pageSize: 10,
+    tableName: undefined,
+    tableComment: undefined,
+    orderByColumn: defaultSort.value.prop,
+    isAsc: defaultSort.value.order
+  } as GenQueryParams,
+  preview: {
+    open: false,
+    title: "Prévia do código",
+    data: {},
+    activeName: "domain.java"
+  }
+})
+
+const { queryParams, preview } = toRefs(data)
+
+onActivated(() => {
+  const time = route.query.t
+  if (time != null && time != uniqueId.value) {
+    uniqueId.value = time
+    queryParams.value.pageNum = Number(route.query.pageNum)
+    dateRange.value = []
+    proxy.resetForm("queryRef")
+    getList()
+  }
+})
+
+/** Buscar tabela conjunto combina */
+function getList() {
+  loading.value = true
+  listTable(proxy.addDateRange(queryParams.value, dateRange.value)).then(response => {
+    tableList.value = response.rows
+    total.value = response.total
+    loading.value = false
+  })
+}
+
+/** ação do botão Buscar */
+function handleQuery() {
+  queryParams.value.pageNum = 1
+  getList()
+}
+
+/** Gerar código Ações */
+function handleGenTable(row: GenTable) {
+  const tbNames = row.tableName || tableNames.value
+  if (tbNames == "") {
+    proxy.$modal.msgError("Selecione as tabelas a gerar")
+    return
+  }
+  if (row.genType === "1") {
+    genCode(row.tableName!).then(() => {
+      proxy.$modal.msgSuccess("Gerado no caminho personalizado: " + row.genPath)
+    })
+  } else {
+    const zipName = Array.isArray(tbNames) ? "ruoyi.zip" : tbNames + ".zip"
+    proxy.$download.zip("/code/gen/batchGenCode?tables=" + tbNames, zipName)
+  }
+}
+
+/** Sincronizar banco de dados Ações */
+function handleSynchDb(row: GenTable) {
+  const tableName = row.tableName
+  proxy.$modal.confirm('Confirma a sincronização forçada da estrutura de "' + tableName + '"?').then(function () {
+    return synchDb(tableName!)
+  }).then(() => {
+    proxy.$modal.msgSuccess("Sincronizado com sucesso")
+  }).catch(() => {})
+}
+
+/** abre Importar tabelas Modal */
+function openImportTable() {
+  proxy.$refs["importRef"].show()
+}
+
+/** ação do botão Redefinir */
+function resetQuery() {
+  dateRange.value = []
+  proxy.resetForm("queryRef")
+  queryParams.value.pageNum = 1
+  proxy.$refs["genRef"].sort(defaultSort.value.prop, defaultSort.value.order)
+  handleQuery()
+}
+
+/** Ao vivo Botão */
+function handlePreview(row: GenTable) {
+  previewTable(row.tableId!).then(response => {
+    preview.value.data = response.data
+    preview.value.open = true
+    preview.value.activeName = "domain.java"
+  })
+}
+
+/** Copiar código Sucesso */
+function copyTextSuccess() {
+  proxy.$modal.msgSuccess("Copiado com sucesso")
+}
+
+// dados marcados nas caixas de seleção
+function handleSelectionChange(selection: GenTable[]) {
+  ids.value = selection.map(item => item.tableId)
+  tableNames.value = selection.map(item => item.tableName)
+  single.value = selection.length != 1
+  multiple.value = !selection.length
+}
+
+/** Ordem dispara Evento */
+function handleSortChange(column: any) {
+  queryParams.value.orderByColumn = column.prop
+  queryParams.value.isAsc = column.order
+  getList()
+}
+
+/** ação do botão Editar */
+function handleEditTable(row?: GenTable) {
+  const tableId = row?.tableId || ids.value[0]
+  const tableName = row?.tableName || tableNames.value[0]
+  const params = { pageNum: queryParams.value.pageNum }
+  proxy.$tab.openPage("Editar[" + tableName + "]Configuração de geração", '/tool/gen-edit/index/' + tableId, params)
+}
+
+/** ação do botão Excluir */
+function handleDelete(row?: GenTable) {
+  const tableIds = row?.tableId || ids.value
+  proxy.$modal.confirm('Confirma a exclusão da tabela nº "' + tableIds + '"?').then(function () {
+    return delTable(tableIds)
+  }).then(() => {
+    getList()
+    proxy.$modal.msgSuccess("Excluído com sucesso")
+  }).catch(() => {})
+}
+
+getList()
+</script>
+
+<style lang="scss" scoped>
+.app-container {
+  padding: 16px;
+  animation: fadeIn 0.4s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.search-box {
+  margin-bottom: 16px;
+}
+
+.query-form {
+  padding: 10px 15px;
+  background: var(--el-bg-color-overlay);
+  border-radius: 10px;
+  border: 1px solid var(--el-border-color-lighter);
+  box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.04);
+  margin-bottom: 0 !important;
+  animation: fadeInUp 0.4s ease-out 0.15s both;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+
+  :deep(.el-form-item) {
+    margin-bottom: 0;
+    margin-right: 0;
+  }
+
+  :deep(.el-input__wrapper),
+  :deep(.el-select .el-input__wrapper) {
+    box-shadow: 0 0 0 1px var(--el-border-color-light) inset;
+    transition: all 0.3s;
+
+    &:hover,
+    &:focus-within {
+      box-shadow: 0 0 0 1px var(--el-color-primary-light-5) inset;
+    }
+
+    &:focus-within {
+      box-shadow: 0 0 0 1px var(--el-color-primary) inset, 0 0 0 3px var(--el-color-primary-light-8);
+    }
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.search-btn {
+  transition: all 0.3s;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px var(--el-color-primary-light-7);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+.reset-btn {
+  transition: all 0.3s;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+.toolbar-row {
+  padding: 4px 0;
+  animation: fadeInUp 0.4s ease-out 0.2s both;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+  align-items: center;
+}
+
+.action-btn {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &:not(:disabled):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+  }
+
+  &:not(:disabled):active {
+    transform: translateY(0);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.delete-btn:not(:disabled):hover {
+  box-shadow: 0 6px 16px var(--el-color-danger-light-7);
+}
+
+.form-actions {
+  margin-left: auto !important;
+  margin-right: 0 !important;
+  padding-left: 16px;
+  border-left: 1px solid var(--el-border-color-lighter);
+  margin-left: 12px !important;
+
+  .button-group {
+    display: flex;
+    gap: 12px;
+  }
+}
+
+.table-wrapper {
+  background: var(--el-bg-color-overlay);
+  border-radius: 10px;
+  border: 1px solid var(--el-border-color-lighter);
+  box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+  animation: fadeInUp 0.4s ease-out 0.25s both;
+  transition: box-shadow 0.3s;
+}
+
+.table-wrapper:hover {
+  box-shadow: 0 4px 16px 0 rgba(0, 0, 0, 0.06);
+}
+
+.custom-table {
+  --el-table-header-bg-color: var(--el-fill-color-light);
+
+  :deep(.el-table__header-wrapper) {
+    th {
+      background-color: var(--el-fill-color-light) !important;
+      color: var(--el-text-color-primary);
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: 0.3px;
+      transition: background-color 0.3s;
+    }
+  }
+
+  :deep(.el-table__body-wrapper) {
+    .el-table__row {
+      transition: all 0.25s ease;
+      animation: rowFadeIn 0.4s ease-out both;
+
+      @for $i from 1 through 20 {
+        &:nth-child(#{$i}) {
+          animation-delay: #{$i * 0.03 + 0.25}s;
+        }
+      }
+
+      &:hover {
+        background-color: var(--el-color-primary-light-9) !important;
+        transform: scale(1.002);
+      }
+
+      &.current-row {
+        background-color: var(--el-color-primary-light-9) !important;
+      }
+    }
+  }
+
+  :deep(.el-table__empty-block) {
+    padding: 40px 0;
+  }
+}
+
+@keyframes rowFadeIn {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.id-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 22px;
+  padding: 0 8px;
+  background: var(--el-color-primary-light-9);
+  color: var(--el-color-primary);
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 600;
+  transition: all 0.3s;
+
+  .el-table__row:hover & {
+    background: var(--el-color-primary-light-8);
+    transform: scale(1.05);
+  }
+}
+
+:deep(.el-pagination) {
+  padding: 12px 0;
+  animation: fadeInUp 0.4s ease-out 0.3s both;
+}
+
+:deep(.el-pagination__total) {
+  color: var(--el-text-color-secondary);
+}
+
+:deep(.el-pagination__sizes) .el-input__wrapper {
+  box-shadow: 0 0 0 1px var(--el-border-color-light) inset;
+}
+
+:deep(.el-pager li) {
+  transition: all 0.3s;
+}
+
+:deep(.el-pager li:hover:not(.is-active)) {
+  color: var(--el-color-primary);
+  transform: translateY(-1px);
+}
+
+:deep(.el-pager li.is-active) {
+  box-shadow: 0 2px 8px var(--el-color-primary-light-5);
+}
+
+/* botões de ação da tabela */
+.table-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+}
+
+.table-actions .el-button {
+  padding: 7px 10px;
+  height: auto;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.table-actions .el-button:hover {
+  transform: scale(1.08);
+}
+
+/* força os ícones em branco */
+.table-actions .el-button .el-icon {
+  color: #ffffff !important;
+}
+
+.table-actions .el-button--primary,
+.table-actions .el-button--primary[text],
+.table-actions .el-button--primary[text][bg] {
+  color: #ffffff !important;
+  background-color: var(--el-color-primary) !important;
+  border-color: var(--el-color-primary) !important;
+}
+
+.table-actions .el-button--success,
+.table-actions .el-button--success[text],
+.table-actions .el-button--success[text][bg] {
+  color: #ffffff !important;
+  background-color: var(--el-color-success) !important;
+  border-color: var(--el-color-success) !important;
+}
+
+.table-actions .el-button--warning,
+.table-actions .el-button--warning[text],
+.table-actions .el-button--warning[text][bg] {
+  color: #ffffff !important;
+  background-color: var(--el-color-warning) !important;
+  border-color: var(--el-color-warning) !important;
+}
+
+.table-actions .el-button--danger,
+.table-actions .el-button--danger[text],
+.table-actions .el-button--danger[text][bg] {
+  color: #ffffff !important;
+  background-color: var(--el-color-danger) !important;
+  border-color: var(--el-color-danger) !important;
+}
+
+.table-actions .el-button--info,
+.table-actions .el-button--info[text],
+.table-actions .el-button--info[text][bg] {
+  color: #ffffff !important;
+  background-color: var(--el-color-info) !important;
+  border-color: var(--el-color-info) !important;
+}
+</style>
